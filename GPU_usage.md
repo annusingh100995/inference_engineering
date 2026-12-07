@@ -161,3 +161,47 @@ Although using an NVSwitch greatly increases interconnect bandwidth, it is the m
 
 It can also be overkill if the workload does not require that much GPU-to-GPU communication.
 
+
+# GPU Interconnects Across Multiple Nodes and GPU Power Consumption
+
+## 1. Inter-Node Interconnects
+
+The maximum number of GPUs within a single node is usually capped at eight due to:
+- Physical constraints.
+- Power supply requirements.
+- Cooling concerns.
+- Software support.
+
+As Large Language Models (LLMs) continue to grow, even eight GPUs within a single node may become insufficient.
+
+In such situations, **inter-node interconnects** become important, especially when serving models across multiple nodes.
+
+### InfiniBand (IB) with GPUDirect RDMA
+
+One of the best solutions for inter-node communication is using **InfiniBand (IB) with GPUDirect RDMA**.
+
+RDMA stands for **Remote Direct Memory Access**.
+
+It enables direct memory access between GPUs across different nodes.
+
+<img width="385" height="151" alt="image" src="https://github.com/user-attachments/assets/69ce7e30-0cad-4a3d-9b15-2d74210be205" />
+
+
+## 2. GPU Power Consumption
+
+GPU power consumption is a hidden but fundamental GPU metric.
+
+GPU power is typically measured in **watts (W)** and is most commonly expressed as **Thermal Design Power (TDP)**.
+
+TDP represents the maximum sustained power the GPU is designed to consume under continuous load.
+
+Modern data centre GPUs have a wide range of power requirements, from a few hundred watts to 700 watts or more per accelerator.
+
+Higher power budgets enable:
+- Greater compute density.
+- Higher memory bandwidth.
+
+However, higher power consumption also results in stricter requirements for:
+- Cooling.
+- Power delivery.
+- System integration.
