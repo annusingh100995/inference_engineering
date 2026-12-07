@@ -62,3 +62,70 @@ As a result, the GPU can remain underutilized without processing much data.
 If a GPU has weak compute performance but high memory bandwidth, it can transfer data quickly.
 
 However, it cannot process that data at the same speed because its computational capability is limited.
+
+Table for comparison
+
+<img width="369" height="310" alt="image" src="https://github.com/user-attachments/assets/99ed24f7-f52b-4e5b-99c9-9a5d3a59ca64" />
+
+-------------------------------------------------------------------------------------------
+
+# GPU Interconnect Attributes
+
+## 1. What Are GPU Interconnects?
+
+GPU interconnects enable high-speed data transfer between multiple GPUs, both within a single node and across multiple nodes.
+
+With the emergence of increasingly larger models, a single GPU is no longer powerful enough to host many models.
+
+There are two situations where multiple GPUs may be required:
+
+1. **Serving large models:** A very large model may require multiple GPUs, with each GPU loading a portion of the model weights or layers.
+
+2. **Latency-sensitive use cases:** If a single GPU cannot meet the required latency, multiple GPUs may need to work together to achieve faster inference speeds.
+
+In these situations, GPU interconnect specifications become critical.
+
+<img width="371" height="73" alt="image" src="https://github.com/user-attachments/assets/e751beae-a88d-46cd-8fc8-c036782118ee" />
+
+## 2. GPU Form Factor
+
+The form factor defines a GPU's:
+- Physical size.
+- Power requirements.
+- Cooling design.
+
+These characteristics determine how the GPU integrates into a server or workstation.
+
+There are two common GPU form factors:
+
+### A. SXM
+
+SXM GPUs are mounted directly onto the motherboard through a custom socket.
+
+### B. PCIe
+
+PCIe stands for **Peripheral Component Interconnect Express**.
+
+PCIe GPUs are inserted into a PCIe slot.
+
+PCIe is a commonly used standard for data transfer between various electronic components.
+
+A PCIe version of a GPU is generally:
+- More widely compatible.
+- Cheaper.
+- Less performant compared to the corresponding SXM version.
+
+SXM GPUs allow faster connections, better power delivery, and enhanced cooling to achieve better performance.
+
+## 3. NVLink
+
+**NVLink** is NVIDIA's high-speed interconnect technology that enables direct GPU-to-GPU communication for faster, high-bandwidth data transfer.
+
+For GPU variants without NVLink, GPU-to-GPU communication falls back to PCIe, which is significantly slower.
+
+### NVLink Bridge
+
+One drawback of the NVLink Bridge setup is that it can connect only two GPUs.
+as shown in the figures below
+
+<img width="353" height="188" alt="image" src="https://github.com/user-attachments/assets/cffdd0ec-dc0f-4956-b277-4c2cc064059a" />
