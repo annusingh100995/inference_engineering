@@ -125,7 +125,39 @@ For GPU variants without NVLink, GPU-to-GPU communication falls back to PCIe, wh
 
 ### NVLink Bridge
 
-One drawback of the NVLink Bridge setup is that it can connect only two GPUs.
-as shown in the figures below
+One drawback of the NVLink Bridge setup is that it can connect only two GPUs, as shown in the figure below.
 
-<img width="353" height="188" alt="image" src="https://github.com/user-attachments/assets/cffdd0ec-dc0f-4956-b277-4c2cc064059a" />
+
+With the SXM version, up to eight GPUs within the same node can be connected with NVLink,like 
+
+<img width="353" height="127" alt="image" src="https://github.com/user-attachments/assets/45ef66be-0045-473d-b455-e2ba95a6ecb6" />
+
+### B. NVLink with SXM
+
+With the SXM version, up to eight GPUs within the same node can be connected using NVLink.
+
+Since SXM can connect eight GPUs, and each GPU has an interconnect bandwidth of 900 GB/s, each GPU must split its total bandwidth across seven dedicated point-to-point connections.
+
+- Total bandwidth per GPU: 900 GB/s.
+- Number of connections: 7.
+- Bandwidth per connection: Approximately 128 GB/s.
+
+Calculation:
+
+900 GB/s ÷ 7 = approximately 128 GB/s per connection.
+
+Each connection links one GPU to another GPU in the system.
+
+
+## 4. NVSwitch
+
+**NVSwitch** is a separate, expensive, high-bandwidth switch that connects multiple NVLink-enabled GPUs together.
+
+We can use NVSwitches to achieve the full 900 GB/s bandwidth across all GPU connections.
+
+<img width="353" height="179" alt="image" src="https://github.com/user-attachments/assets/48eeaa31-539f-4c2d-bfd3-1c7fb9351ecd" />
+
+Although using an NVSwitch greatly increases interconnect bandwidth, it is the most expensive of all the setups.
+
+It can also be overkill if the workload does not require that much GPU-to-GPU communication.
+
