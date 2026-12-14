@@ -137,4 +137,58 @@ Key takeaway:
 Data Point 1: Limited by how quickly data can be transferred.
 
 Data Point 2: Limited by how quickly calculations can be performed.
- 
+
+---------------------------------------------------------------------------
+
+## Arithmetic Intensity During Prefill and Decode
+
+### 1. Mapping Matrix Dimensions to LLM Serving
+
+In generic matrix multiplication, we use the variables **M, N, and K**. For LLM serving, these variables are replaced with **s and h** to represent the actual matrix dimensions.
+
+- **h:** The weight (or hidden) dimension. It does not change between prefill and decode.
+- **s:** The sequence length.
+
+The matrix dimensions differ between prefill and decode:
+
+**Prefill:**
+
+- All input tokens are processed together.
+- Therefore, the matrix has a large number of rows, represented by `s`.
+- `s` corresponds to the input sequence length.
+
+**Decode:**
+
+- Tokens are generated one at a time.
+- Therefore, `s_decode`, which represents the sequence length during decode, is always **1**.
+
+### 2. Arithmetic Intensity Formula
+
+The arithmetic intensity formula for generic matrix multiplication is:
+
+```
+Arithmetic Intensity = (M × N × K) / (M × K + K × N + M × N)
+```
+
+Replacing the variables with the dimensions used in LLM serving:
+
+```
+Arithmetic Intensity = (s × h × h) / (s × h + h × h + h × h)
+```
+
+### 3. Comparing Prefill and Decode Arithmetic Intensity
+
+Using the formula, we can calculate the arithmetic intensity for different sequence lengths.
+
+| Sequence length (s) | Hidden dimension (h) | Prefill arithmetic intensity (FLOPS/B) | Decode arithmetic intensity (FLOPS/B) | Verdict based on L40S                                         |
+| ------------------- | -------------------- | -------------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| 64                  | 4096                 | 31                                     | 0.5                                   | Memory bandwidth-bound for both prefill and decode            |
+| 512                 | 4096                 | 240                                    | 0.5                                   | Memory bandwidth-bound for both prefill and decode            |
+| 4096                | 4096                 | 1365                                   | 0.5                                   | Compute-bound on prefill but memory bandwidth-bound on decode |
+
+### 4. Understanding the Results
+
+From the prefill and decode calculations, we can see that:
+
+- **Prefill:** As the sequence length increases, arithmetic intensity increases. When the sequence length is high enough, prefill can saturate GPU compute, making it compute-bound.
+- **Decode:** Regardless of how long the sequence is, decode has very low arithmetic intensity. This makes decode memory bandwidth-bound.
