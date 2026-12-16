@@ -41,8 +41,65 @@ This artificially increases arithmetic intensity because the same model weights 
 
 Batching is especially effective during the decode phase, where the model generates one token at a time.
 
-By grouping multiple requests together, batching:
-
 - Increases overall throughput.
 - Improves GPU FLOPS utilization.
 - Increases arithmetic intensity by performing more calculations while reading the model weights.
+
+## Dynamic Batching in Online Inference
+
+### 1. Static Batching
+
+In static batching, the server waits for incoming requests to fill a predefined batch size before processing them.
+
+### 2. Dynamic Batching
+
+Dynamic batching is when the server groups incoming requests together at inference time based on predefined logic to balance latency and throughput.
+
+This is mostly controlled by:
+- Maximum batch size.
+- Maximum delay time.
+
+<img width="382" height="118" alt="image" src="https://github.com/user-attachments/assets/75e5dc7a-177e-439d-b348-a1306784490c" />
+
+
+### 3. Why Is Dynamic Batching Important for LLM Serving?
+
+LLM serving can have requests with varying input and output lengths.
+
+Because requests can take different amounts of time to finish, uneven request lengths can cause significant GPU idle time.
+
+For example, consider three requests:
+
+- Requests 1 and 2 finish earlier.
+- Request 3 takes longer to finish.
+- Requests 1 and 2 have to wait for request 3 to finish before the batch can complete.
+
+This leads to GPU idle time and inefficient resource utilization.
+
+### 4. Continuous Batching (Inflight Batching / Iterative Batching)
+
+To solve this issue in LLM serving, **continuous batching**, also known as **inflight batching** or **iterative batching**, is used.
+
+Continuous batching adds requests to the backend model and groups them dynamically, without waiting for a fixed batch size or time window.
+
+<img width="371" height="117" alt="image" src="https://github.com/user-attachments/assets/15e60fa6-c195-40d1-95b7-7e9ca149b26f" />
+
+
+In other words:
+
+- When one running request in the batch finishes, a queued request can be added to the batch immediately.
+- The batch does not need to wait for all existing requests to finish before accepting new requests.
+
+### 5. Considerations for Continuous Batching
+
+**1. Maximum Batch Size**
+
+Controls the maximum number of requests the model can process at a given time.
+
+**2. Maximum Number of Batched Tokens**
+
+Provides more granular control at the token level.
+
+It controls the total number of tokens that the scheduler allows in a batch.
+
+If the scheduler receives a few very long requests that reach the maximum token limit, it will prevent additional requests from joining the batch.
