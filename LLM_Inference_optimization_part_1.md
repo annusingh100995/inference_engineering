@@ -103,3 +103,24 @@ Provides more granular control at the token level.
 It controls the total number of tokens that the scheduler allows in a batch.
 
 If the scheduler receives a few very long requests that reach the maximum token limit, it will prevent additional requests from joining the batch.
+
+### 6. Maximum Token Count: Prefill vs Decode
+
+The key constraint differs between the prefill and decode phases:
+
+- **Prefill:** The maximum number of batched tokens is the key constraint because input prompts are much longer.
+- **Decode:** Parallelism is typically capped by the maximum batch size.
+
+It is important to set the maximum number of batched tokens high enough.
+
+If this value is too low, the GPU might not reach its full compute capacity because it won't receive enough tokens to process in parallel during prefill.
+
+### 7. vLLM Configuration Example
+
+The following command configures the maximum number of batched tokens and the maximum batch size:
+
+```bash
+vllm serve Qwen/Qwen2.5-7B-Instruct \
+  --max-num-batched-tokens 4096 \
+  --max-num-seqs 128
+```
