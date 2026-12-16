@@ -124,3 +124,49 @@ vllm serve Qwen/Qwen2.5-7B-Instruct \
   --max-num-batched-tokens 4096 \
   --max-num-seqs 128
 ```
+
+
+###
+
+## 8. Batching with Prefill and Decode Together
+
+In LLM serving, requests have varying input and output lengths and can arrive at different points in time.
+
+This creates a scheduling challenge: **What happens when one request is in the decode phase while another incoming request needs to start prefill?**
+
+### Chunked Prefill
+
+This problem can be addressed using **chunked prefill**, where a long input prompt is divided into smaller chunks.
+
+<img width="374" height="159" alt="image" src="https://github.com/user-attachments/assets/f46c1fdf-018d-46d4-ad87-8891bbfb5362" />
+
+For example:
+
+- Request 1 continues its decode step.
+- Requests 2 and 3 join the batched iteration and start their own smaller, chunked prefill steps.
+- Later, request 2 transitions to decode because it has a shorter prefill than request 3.
+
+### Benefits of Chunked Prefill
+
+- Decode requests no longer have to wait for a long prefill to finish.
+- Improves **Inter-Token Latency (ITL)**.
+- Throughput usually improves because chunked prefill fills gaps of idle time and makes better use of the GPU.
+
+### Cons of Chunked Prefill
+
+- It improves ITL at the cost of prefill performance because it adds more workload during prefill, making **Time to First Token (TTFT)** longer.
+- It does not necessarily improve end-to-end latency. In fact, it usually has some negative effects due to the overhead of computing multiple smaller prefill steps.
+
+Therefore, chunked prefill involves a trade-off that should be considered based on the use case and SLA requirements.
+
+### Parameter to Tune
+
+Another parameter to tune is the size of each prefill chunk.
+
+In other words, we need to determine how many tokens each smaller prefill job should handle.
+
+## 9. Prefill–Decode Disaggregation
+
+An even more advanced technique is **prefill–decode disaggregation**.
+
+It completely separates prefill and decode jobs onto different GPUs and even different nodes.
